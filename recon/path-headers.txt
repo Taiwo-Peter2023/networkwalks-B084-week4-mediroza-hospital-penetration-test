@@ -1,0 +1,12 @@
+===== /patient/ =====
+HTTP/2 200 
+content-type: text/html; charset=UTF-8
+server: LiteSpeed
+===== /staff/ =====
+HTTP/2 200 
+content-type: text/html; charset=UTF-8
+server: LiteSpeed
+===== /old/ =====
+HTTP/2 200 
+content-type: text/html; charset=UTF-8
+server: LiteSpeed

@@ -1,0 +1,41 @@
+
+; <<>> DiG 9.20.30-1-Debian <<>> medirozahospital.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 20102
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512
+;; QUESTION SECTION:
+;medirozahospital.com.		IN	A
+
+;; ANSWER SECTION:
+medirozahospital.com.	12668	IN	A	199.188.201.16
+
+;; Query time: 8 msec
+;; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)
+;; WHEN: Fri Nov 27 16:46:35 WAT 2026
+;; MSG SIZE  rcvd: 65
+
+
+; <<>> DiG 9.20.30-1-Debian <<>> medirozahospital.com NS
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 62813
+;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512
+;; QUESTION SECTION:
+;medirozahospital.com.		IN	NS
+
+;; ANSWER SECTION:
+medirozahospital.com.	21600	IN	NS	dns1.namecheaphosting.com.
+medirozahospital.com.	21600	IN	NS	dns2.namecheaphosting.com.
+
+;; Query time: 920 msec
+;; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)
+;; WHEN: Fri Nov 27 16:47:04 WAT 2026
+;; MSG SIZE  rcvd: 104
+

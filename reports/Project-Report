@@ -1,0 +1,850 @@
+I've consolidated our reconnaissance, Kali Linux testing, command outputs, observed findings, connectivity troubleshooting, and the original NetworkWalks assessment objectives into a structured professional report.
+
+One important distinction: this is an **interim penetration-testing report**, not a claim that all four milestones have been completed. I have confirmed directory indexing, but I have not yet verified access to the three PDFs, recovered their contents, or identified salary and shareholder information.
+
+# NETWORKWALKS WEEK 4
+
+# PENETRATION TESTING REPORT
+
+**Target:** Mediroza Hospital\
+**Target URL:** [https://medirozahospital.com](https://medirozahospital.com)\
+**Target IP Address:** 199.188.201.16\
+**Assessment Type:** Black-Box Web Application Penetration Testing\
+**Testing Environment:** Kali Linux on Oracle VirtualBox\
+**Assessment Period: 23–29 November 2026\
+**Prepared by:** Taiwo Olatunji
+**Report Status:** Interim Assessment Report
+
+---
+
+## 1. EXECUTIVE SUMMARY
+
+This report documents the penetration-testing activities conducted against the Mediroza Hospital training environment as part of the NetworkWalks Week 4 penetration-testing exercise.
+
+The assessment focused on identifying potential security weaknesses in the target web application, examining publicly accessible resources, investigating directory exposure, and establishing whether sensitive training documents could be accessed without appropriate authorization.
+
+The assessment was conducted using Kali Linux and standard reconnaissance and web-testing utilities, including `dig`, `whois`, `curl`, `WhatWeb`, and other command-line tools.
+
+During the assessment, an unauthenticated directory index was identified at:
+
+`https://medirozahospital.com/patient/`
+
+The page returned HTTP 200 and displayed the title:
+
+`Index of /patient/`
+
+The directory index exposed several application paths, including:
+
+- `/patient/reports/`
+- `/patient/download.php`
+- `/patient/error_log`
+- `/patient/login.php`
+- `/patient/logout.php`
+- `/patient/portal.php`
+
+This observation indicates that directory indexing is enabled or otherwise exposed on the patient directory. It potentially reveals application structure and may expose sensitive resources, depending on the access controls applied to individual files and subdirectories.
+
+However, access to the reports directory has not been successfully established. A HEAD request returned HTTP 403, while a subsequent GET request timed out. Therefore, exposure of the three required patient PDF reports remains unverified.
+
+The assessment also identified intermittent connectivity when accessing the target from Kali Linux. DNS resolution and TCP connectivity were successfully established, and the homepage returned HTTP 200 during one successful test. Other requests timed out.
+
+The findings in this report are based on evidence collected during the assessment. Unverified vulnerabilities have been clearly distinguished from confirmed observations.
+
+## 2. ASSESSMENT OBJECTIVES
+
+The assessment follows the objectives provided for the NetworkWalks Week 4 exercise.
+
+The primary objectives are:
+
+1. Perform reconnaissance against the authorized target.
+2. Identify publicly accessible resources and potential entry points.
+3. Investigate directory indexing and access-control weaknesses.
+4. Identify three confidential synthetic patient PDF reports.
+5. Examine the encryption applied to the identified documents.
+6. Investigate the retrieved documents and their metadata for employee salary and shareholder information.
+7. Document security findings, evidence, risks, and remediation recommendations.
+
+The final assessment is expected to provide evidence of findings and demonstrate the security implications of identified weaknesses.
+
+## 3. SCOPE AND AUTHORIZATION
+
+### 3.1 In-scope target
+
+The assessment was restricted to the following training environment:
+
+- Domain: `medirozahospital.com`
+- HTTPS endpoint: `https://medirozahospital.com`
+- Resolved IPv4 address: `199.188.201.16`
+
+The user confirmed that this is the exact live target supplied for the NetworkWalks training assessment and that the environment contains synthetic patient records.
+
+### 3.2 Testing restrictions
+
+The assessment was conducted within the stated training scope.
+
+The following activities were excluded:
+
+- Denial-of-service testing.
+- Social engineering.
+- Testing unrelated external systems.
+- Unauthorized access to systems outside the supplied target.
+- Destructive testing or modification of target data.
+
+### 3.3 Testing limitations
+
+The assessment experienced intermittent connectivity to the target.
+
+Although the homepage was successfully accessed during testing, other requests timed out. This affected the ability to consistently inspect the reports directory.
+
+Consequently, certain objectives remain outstanding.
+
+## 4. TESTING ENVIRONMENT AND TOOLS
+
+### 4.1 Operating environment
+
+| Component         | Description           |
+| ----------------- | --------------------- |
+| Operating system  | Kali Linux            |
+| Virtualization    | Oracle VirtualBox     |
+| Network interface | eth0                  |
+| Kali IP address   | 10.0.0.2              |
+| Default gateway   | 10.0.0.1              |
+| Working directory | \~/networkwalks-week4 |
+
+### 4.2 Tools used
+
+| Tool              | Purpose                                       |
+| ----------------- | --------------------------------------------- |
+| dig               | DNS reconnaissance and record identification  |
+| WHOIS             | Domain registration information               |
+| curl              | HTTP/HTTPS requests and response analysis     |
+| WhatWeb           | Web technology identification                 |
+| Python HTMLParser | Extraction of HTML page titles and hyperlinks |
+| ping              | Network connectivity testing                  |
+| nc                | TCP port connectivity verification            |
+| grep              | Filtering HTTP response headers               |
+
+### 4.3 Evidence organization
+
+The working directory was organized into the following folders:
+
+```
+networkwalks-week4/
+├── recon/
+├── scans/
+├── evidence/
+├── documents/
+└── reports/
+```
+
+The reconnaissance folder contains or is intended to contain DNS results, HTTP response information, path checks, and connectivity diagnostics.
+
+## 5. METHODOLOGY
+
+The assessment followed a structured black-box testing methodology.
+
+### Phase 1: Reconnaissance
+
+The first phase involved identifying domain information, DNS records, hosting information, and publicly exposed web technologies.
+
+### Phase 2: Web application discovery
+
+The second phase examined publicly accessible application paths and HTTP responses to identify directory indexing and potentially sensitive resources.
+
+### Phase 3: Access-control investigation
+
+The third phase focused on determining whether sensitive directories and documents could be accessed without authentication.
+
+### Phase 4: Document investigation
+
+The intended fourth phase involves examining the three synthetic patient PDF reports, analyzing their encryption, and investigating document metadata.
+
+This phase has not yet been completed.
+
+### Phase 5: Reporting
+
+Observed findings, supporting evidence, limitations, potential impacts, and remediation recommendations are documented in this report.
+
+## 6. RECONNAISSANCE FINDINGS
+
+### 6.1 DNS enumeration
+
+The following command was used:
+
+```
+dig medirozahospital.com
+```
+
+The domain resolved successfully.
+
+**Observed IPv4 address:**
+
+```
+199.188.201.16
+```
+
+An additional DNS lookup against Google's public resolver was performed:
+
+```
+dig @8.8.8.8 medirozahospital.com A +short
+```
+
+Result:
+
+```
+199.188.201.16
+```
+
+**Assessment:** DNS resolution was successful.
+
+### 6.2 Nameserver enumeration
+
+The following command was executed:
+
+```
+dig NS medirozahospital.com
+```
+
+Observed nameservers:
+
+```
+dns1.namecheaphosting.com
+dns2.namecheaphosting.com
+```
+
+**Assessment:** The domain uses Namecheap hosting nameservers.
+
+### 6.3 WHOIS investigation
+
+WHOIS information was collected to establish domain registration details.
+
+Observed information:
+
+| Attribute              | Result                   |
+| ---------------------- | ------------------------ |
+| Registrar              | NameCheap, Inc.          |
+| Domain creation        | 14 August 2026           |
+| Last updated           | 14 August 2026           |
+| Expiry date            | 14 August 2027           |
+| Domain status          | clientTransferProhibited |
+| DNSSEC                 | Unsigned                 |
+| Registrant information | Privacy protected        |
+
+**Assessment:** The domain registration information was successfully retrieved. No vulnerability was established solely from these registration details.
+
+### 6.4 MX record enumeration
+
+The following command was used:
+
+```
+dig MX medirozahospital.com
+```
+
+Observed mail exchangers:
+
+```
+Priority 5:  mx1-hosting.jellyfish.systems
+Priority 10: mx2-hosting.jellyfish.systems
+Priority 20: mx3-hosting.jellyfish.systems
+```
+
+**Assessment:** Mail exchange records were identified. No email security vulnerability was established during this activity.
+
+### 6.5 Web server identification
+
+WhatWeb was used to identify the target's web technologies.
+
+The following information was observed:
+
+- Web server: LiteSpeed
+- Server IP: 199.188.201.16
+- HTML5 detected
+- HTTP server technology: LiteSpeed
+- A 403 response was observed during the WhatWeb request.
+
+The HTTP response headers also identified:
+
+```
+server: LiteSpeed
+x-turbo-charged-by: LiteSpeed
+```
+
+**Assessment:** The target uses LiteSpeed web server technology. This is technology identification information, not a vulnerability by itself.
+
+## 7. WEB APPLICATION ENUMERATION
+
+### 7.1 Homepage response
+
+The homepage was examined using:
+
+```
+curl -I https://medirozahospital.com
+```
+
+Observed response:
+
+```
+HTTP/2 200
+content-type: text/html
+last-modified: Fri, 04 Sep 2026 02:03:12 GMT
+accept-ranges: bytes
+content-length: 5445
+server: LiteSpeed
+x-turbo-charged-by: LiteSpeed
+```
+
+**Assessment:** The homepage was accessible and returned HTTP 200 during this test.
+
+The returned header set did not include HSTS, Content-Security-Policy, or X-Frame-Options. This observation alone does not establish that these controls are absent across all responses or that a practical vulnerability exists.
+
+### 7.2 robots.txt investigation
+
+The following file was examined:
+
+`https://medirozahospital.com/robots.txt`
+
+Observed content:
+
+```
+User-agent: *
+Disallow: /patient/
+Disallow: /staff/
+Disallow: /old/
+
+Sitemap: https://medirozahospital.com/sitemap.xml
+```
+
+The file identifies the following directories:
+
+- `/patient/`
+- `/staff/`
+- `/old/`
+
+**Assessment:** The robots.txt file reveals application paths that website crawlers are instructed not to index.
+
+The Disallow directives are not access-control mechanisms. Their presence does not independently establish unauthorized access or a security vulnerability.
+
+### 7.3 Sitemap investigation
+
+The following sitemap was examined:
+
+`https://medirozahospital.com/sitemap.xml`
+
+Observed entries:
+
+```
+/index.html
+/about.html
+/doctors.html
+/contact.html
+```
+
+**Assessment:** The sitemap disclosed four public website paths.
+
+No vulnerability was established from this information alone.
+
+### 7.4 Application path enumeration
+
+The following directories were checked:
+
+| Path        | HTTP status | Downloaded response size |
+| ----------- | ----------- | ------------------------ |
+| `/patient/` | 200         | 3,419 bytes              |
+| `/staff/`   | 200         | 1,568 bytes              |
+| `/old/`     | 200         | 1,610 bytes              |
+
+The responses were identified as HTML.
+
+The `/patient/` response was subsequently examined using Python's HTMLParser.
+
+Observed page title:
+
+```
+Index of /patient/
+```
+
+Extracted links:
+
+```
+?ND
+?MA
+?SA
+/
+/patient/reports/
+/patient/download.php
+/patient/error_log
+/patient/login.php
+/patient/logout.php
+/patient/portal.php
+```
+
+**Assessment:** The page title and exposed links indicate that the patient directory is displaying a directory index.
+
+This is the strongest security observation established during the current assessment.
+
+## 8. SECURITY FINDINGS
+
+### FINDING 01: Directory indexing exposed on the patient directory
+
+**Affected URL:**
+
+`https://medirozahospital.com/patient/`
+
+**Classification:** Information Disclosure / Security Misconfiguration
+
+**Preliminary severity:** Medium, pending impact verification.
+
+**Status:** Observed and reproducible in the collected evidence.
+
+#### Description
+
+The patient directory returned HTTP 200 and displayed an automatically generated directory index rather than a conventional application landing page.
+
+The page title was:
+
+```
+Index of /patient/
+```
+
+The directory index exposed several application resources, including:
+
+```
+/patient/reports/
+/patient/download.php
+/patient/error_log
+/patient/login.php
+/patient/logout.php
+/patient/portal.php
+```
+
+The exposure provides information about the internal structure of the patient application and identifies potentially sensitive resources.
+
+#### Evidence
+
+The directory index was retrieved and parsed using:
+
+```
+curl -sS \
+https://medirozahospital.com/patient/ |
+grep -Eo 'patient_report_[123]\.pdf' |
+sort -u
+```
+
+No exact patient report filenames were returned by that initial search.
+
+A subsequent HTML parsing operation identified the directory title and hyperlinks listed above.
+
+#### Potential impact
+
+If sensitive files or application resources are accessible through the exposed directory index, an unauthorized visitor may discover information that should not be publicly available.
+
+Potential consequences include:
+
+- Disclosure of application structure.
+- Discovery of sensitive document locations.
+- Increased opportunities for unauthorized access.
+- Exposure of log files or other unintended resources.
+- Potential confidentiality violations if patient documents are publicly accessible.
+
+The actual exposure of confidential documents has not yet been confirmed.
+
+#### Recommendation
+
+The application administrator should:
+
+1. Disable automatic directory indexing on the web server.
+2. Configure the patient directory to serve an appropriate application page.
+3. Require authentication and authorization for patient resources.
+4. Restrict direct access to confidential documents.
+5. Prevent public access to error logs and backup files.
+6. Review the web server configuration for other exposed directories.
+7. Implement server-side access controls rather than relying on robots.txt.
+
+---
+
+### FINDING 02: Reports directory access could not be verified
+
+**Affected URL:**
+
+`https://medirozahospital.com/patient/reports/`
+
+**Classification:** Access-control investigation
+
+**Severity:** Undetermined
+
+**Status:** Inconclusive.
+
+#### Description
+
+The reports directory was identified through the exposed patient directory index.
+
+An HTTP HEAD request was performed against the directory.
+
+Observed response:
+
+```
+HTTP/2 403
+server: LiteSpeed
+```
+
+A subsequent GET request returned:
+
+```
+curl: (28) Connection timed out
+HTTP: 000
+Downloaded: 0 bytes
+```
+
+The connection behaviour was inconsistent.
+
+#### Assessment
+
+The 403 response indicates that the server refused the HEAD request. The subsequent timeout means that no HTTP response was received.
+
+Neither result establishes whether individual PDF files are accessible or inaccessible.
+
+The three required synthetic patient PDF reports have therefore not been confirmed as exposed.
+
+#### Recommendation
+
+The application administrator should ensure that:
+
+- Patient reports are stored outside publicly accessible web directories where possible.
+- Access to reports is restricted to authenticated and authorized users.
+- Direct document URLs enforce server-side authorization.
+- Sensitive documents are not exposed through directory indexes.
+
+---
+
+### FINDING 03: Application paths disclosed through robots.txt
+
+**Affected URL:**
+
+`https://medirozahospital.com/robots.txt`
+
+**Classification:** Information Disclosure
+
+**Severity:** Informational
+
+**Status:** Observed.
+
+#### Description
+
+The robots.txt file disclosed the existence of the following directories:
+
+```
+/patient/
+/staff/
+/old/
+```
+
+Although robots.txt is intended to provide instructions to web crawlers, it is publicly accessible.
+
+#### Potential impact
+
+The disclosed paths may provide useful reconnaissance information to an attacker.
+
+However, robots.txt disclosure alone is not evidence of unauthorized access.
+
+#### Recommendation
+
+Do not rely on robots.txt to protect sensitive resources. Enforce access restrictions through application authentication, authorization, and web server configuration.
+
+---
+
+### FINDING 04: Intermittent HTTPS connectivity during testing
+
+**Affected target:**
+
+`https://medirozahospital.com`
+
+**Classification:** Assessment limitation / Availability observation
+
+**Severity:** Not rated as a security vulnerability.
+
+**Status:** Observed.
+
+#### Description
+
+During testing, the target produced inconsistent HTTPS responses.
+
+Examples included:
+
+- Homepage HTTP 200.
+- Reports directory HEAD HTTP 403.
+- Reports directory GET timeout.
+- Homepage HEAD timeout during some attempts.
+- Successful TLS 1.3 handshake during other attempts.
+
+The target's TCP port 443 was confirmed open.
+
+The external connectivity test against example.com returned HTTP 200, demonstrating that general HTTPS connectivity was available at the time of that test.
+
+Ping to Google's public DNS resolver also succeeded, although earlier tests showed variable latency.
+
+#### Assessment
+
+The observed behaviour may be associated with temporary network instability, server-side filtering, rate limiting, or other hosting-related conditions.
+
+The precise cause has not been established.
+
+This finding is documented as a testing limitation and should not be interpreted as proof of a denial-of-service vulnerability.
+
+#### Recommendation
+
+The hosting and application administrators should review server logs, firewall rules, request filtering, and hosting availability if the behaviour is reproducible.
+
+## 9. NETWORK CONNECTIVITY INVESTIGATION
+
+The following network configuration was observed:
+
+```
+Kali IP: 10.0.0.2
+Default gateway: 10.0.0.1
+Network interface: eth0
+```
+
+A ping test was performed:
+
+```
+ping -c 5 8.8.8.8
+```
+
+Latest result:
+
+```
+5 packets transmitted
+5 received
+0% packet loss
+```
+
+However, response latency varied considerably, ranging from approximately 9.5 ms to 2,145.6 ms.
+
+The external HTTPS connectivity test:
+
+```
+curl -I https://example.com
+```
+
+returned:
+
+```
+HTTP/2 200
+```
+
+The target TCP port test:
+
+```
+nc -vz -w 5 199.188.201.16 443
+```
+
+returned:
+
+```
+443 (https) open
+```
+
+A successful homepage request using normal DNS resolution also returned HTTP 200 on 29 November 2026.
+
+**Conclusion:** General internet connectivity was available. The target showed intermittent HTTPS response behaviour during the assessment.
+
+## 10. EVIDENCE SUMMARY
+
+The following evidence was collected or observed during the assessment:
+
+| Evidence ID | Description                  | Result                                                                  |
+| ----------- | ---------------------------- | ----------------------------------------------------------------------- |
+| E01         | DNS A record                 | 199.188.201.16                                                          |
+| E02         | Nameserver enumeration       | Namecheap hosting nameservers                                           |
+| E03         | WHOIS information            | Registrar and registration details retrieved                            |
+| E04         | MX record enumeration        | Three mail exchangers identified                                        |
+| E05         | Homepage HTTP headers        | HTTP 200; LiteSpeed                                                     |
+| E06         | WhatWeb identification       | LiteSpeed detected                                                      |
+| E07         | robots.txt                   | Three restricted crawler paths identified                               |
+| E08         | sitemap.xml                  | Four public paths identified                                            |
+| E09         | Application path checks      | Three paths returned HTTP 200                                           |
+| E10         | Patient directory HTML       | Directory index observed                                                |
+| E11         | Patient directory hyperlinks | Reports, login, download, logout, portal and error log paths identified |
+| E12         | Reports directory HEAD       | HTTP 403                                                                |
+| E13         | Reports directory GET        | Connection timeout; HTTP 000                                            |
+| E14         | External connectivity        | example.com returned HTTP 200                                           |
+| E15         | Target TCP connectivity      | Port 443 open                                                           |
+| E16         | Target homepage connectivity | HTTP 200 on a successful request; intermittent timeouts also observed   |
+
+Evidence should be retained in its original form wherever possible, including terminal output, timestamps, and screenshots.
+
+## 11. REMEDIATION RECOMMENDATIONS
+
+The following actions are recommended to improve the security of the Mediroza Hospital web application.
+
+### 11.1 Disable directory indexing
+
+Disable automatic directory listings on all application directories, especially:
+
+- `/patient/`
+- `/staff/`
+- `/old/`
+
+Configure the server to return an appropriate application page or an access-denied response when a directory has no index file.
+
+### 11.2 Enforce authentication and authorization
+
+Ensure that patient records, reports, and portal resources require valid authentication.
+
+Authorization should be checked on the server for every protected resource request.
+
+### 11.3 Protect sensitive documents
+
+Store confidential reports outside publicly accessible web roots where possible.
+
+Use controlled document delivery mechanisms that verify the user's permissions before returning a file.
+
+### 11.4 Protect error logs
+
+Prevent public access to:
+
+```
+/patient/error_log
+```
+
+Error logs should be stored securely and accessible only to authorized administrators.
+
+### 11.5 Review legacy directories
+
+Investigate the `/old/` directory for obsolete files, backups, configuration files, and other unintended disclosures.
+
+### 11.6 Implement security headers
+
+Review and appropriately configure:
+
+- Strict-Transport-Security
+- Content-Security-Policy
+- X-Content-Type-Options
+- X-Frame-Options or an appropriate CSP frame-ancestors policy
+- Referrer-Policy
+
+### 11.7 Review server and application configuration
+
+Review LiteSpeed configuration, application routing, directory permissions, and access-control rules.
+
+### 11.8 Improve monitoring
+
+Monitor suspicious requests to sensitive paths and investigate repeated access attempts, unexpected HTTP errors, and abnormal server responses.
+
+## 12. ASSESSMENT PROGRESS AGAINST PROJECT MILESTONES
+
+| Milestone                | Objective                                                                    | Current status          |
+| ------------------------ | ---------------------------------------------------------------------------- | ----------------------- |
+| M1 – Initial Access      | Reconnaissance, identify entry points and demonstrate restricted-area access | Partially completed     |
+| M2 – Data Extraction     | Identify three PDFs and investigate document encryption                      | Pending                 |
+| M3 – Attack and Cracking | Investigate documents for salary and shareholder information                 | Pending                 |
+| M4 – Reporting           | Document findings, evidence, risk and remediation                            | Interim report prepared |
+
+### M1 – Initial Access
+
+Reconnaissance and web application enumeration have been performed.
+
+An exposed directory index was observed on `/patient/`.
+
+However, successful access to the required confidential reports has not been demonstrated.
+
+### M2 – Data Extraction
+
+The three required training documents are:
+
+```
+patient_report_1.pdf
+patient_report_2.pdf
+patient_report_3.pdf
+```
+
+Their presence and accessibility have not yet been verified through the evidence collected in this assessment.
+
+PDF encryption analysis has not been performed.
+
+### M3 – Attack and Cracking
+
+Investigation of document metadata, employee salaries, and shareholder details has not yet been completed.
+
+No claims are made regarding the recovery of these details.
+
+### M4 – Reporting
+
+This document records the reconnaissance activities, observed security issues, evidence, testing limitations, and remediation recommendations completed to date.
+
+A final report should be issued after the remaining milestones have been completed and verified.
+
+## 13. CONCLUSION
+
+The NetworkWalks Week 4 assessment successfully established the target's DNS and hosting information, identified its web server technology, examined publicly accessible resources, and discovered an exposed directory index on the patient application path.
+
+The directory index is a significant security observation because it exposes application structure and identifies potentially sensitive resources.
+
+However, the current evidence does not establish that the three required patient PDF reports are publicly accessible.
+
+Intermittent HTTPS connectivity also limited further investigation of the reports directory.
+
+The recommended priority is to investigate and remediate directory indexing, verify access controls on patient resources, and complete the outstanding document investigation within the authorized training environment.
+
+The assessment should remain classified as an interim report until the initial-access, data-extraction, and document-investigation objectives have been completed.
+
+---
+
+## APPENDIX A: IMPORTANT COMMANDS USED
+
+### DNS enumeration
+
+```
+dig medirozahospital.com
+dig NS medirozahospital.com
+dig MX medirozahospital.com
+dig @8.8.8.8 medirozahospital.com A +short
+```
+
+### WHOIS investigation
+
+```
+whois medirozahospital.com
+```
+
+### HTTP header inspection
+
+```
+curl -I https://medirozahospital.com/
+```
+
+### Web technology identification
+
+```
+whatweb https://medirozahospital.com/
+```
+
+### Application path checks
+
+```
+for path in patient staff old; do
+  echo "===== /$path/ ====="
+  curl -sS -o /dev/null \
+  -w "HTTP: %{http_code}\n" \
+  "https://medirozahospital.com/$path/"
+done
+```
+
+### Directory index hyperlink extraction
+
+The patient directory response was saved as HTML and parsed using Python's HTMLParser to identify its title and links.
+
+### Connectivity testing
+
+```
+ping -c 5 8.8.8.8
+nc -vz -w 5 199.188.201.16 443
+curl -I https://example.com
+```
+
+---
+
+**END OF INTERIM REPORT**
+
+**Confidentiality:** Prepared for the NetworkWalks Week 4 authorized training assessment.
+

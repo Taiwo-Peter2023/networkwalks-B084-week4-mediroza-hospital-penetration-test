@@ -1,0 +1,26 @@
+
+Reports directory verification:
+URL: https://medirozahospital.com/patient/reports/
+Request: HTTPS HEAD
+Resolved IP: 199.188.201.16
+TLS: Successful; certificate verified
+HTTP response: 403 Forbidden
+Server: LiteSpeed
+
+Assessment:
+The server denied this HEAD request. This does not establish
+whether GET requests or individual report files are accessible.
+
+
+Reports directory GET test:
+URL: https://medirozahospital.com/patient/reports/
+Method: GET
+Target IP: 199.188.201.16
+Result: HTTP 000
+Downloaded: 0 bytes
+Error: Connection timed out after 10 seconds
+
+Assessment:
+No HTTP response was received. The cause is undetermined.
+This does not establish whether the reports are present or accessible.
+

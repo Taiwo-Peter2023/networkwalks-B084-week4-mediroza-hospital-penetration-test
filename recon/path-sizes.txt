@@ -1,0 +1,6 @@
+===== /patient/ =====
+HTTP: 200 | Downloaded bytes: 3419
+===== /staff/ =====
+HTTP: 200 | Downloaded bytes: 1568
+===== /old/ =====
+HTTP: 200 | Downloaded bytes: 1610

@@ -1,0 +1,24 @@
+
+Target: medirozahospital.com
+IP: 199.188.201.16
+
+Test 1: Normal DNS resolution
+Method: HEAD
+URL: https://medirozahospital.com/
+Result: HTTP 200
+TLS: Successful
+Certificate verification: Successful
+Server: LiteSpeed
+
+Test 2: Explicit IP using curl --resolve
+Method: HEAD
+URL: https://medirozahospital.com/
+Result: Connection timed out
+TLS: Handshake started but did not complete
+HTTP response: None
+
+Assessment:
+The two requests produced different results.
+Intermittent target connectivity is observed.
+The cause remains undetermined.
+

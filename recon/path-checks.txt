@@ -1,0 +1,6 @@
+Patient path:
+HTTP: 200
+Staff path:
+HTTP: 200
+Old path:
+HTTP: 200

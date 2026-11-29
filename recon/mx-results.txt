@@ -1,0 +1,22 @@
+
+; <<>> DiG 9.20.30-1-Debian <<>> medirozahospital.com MX
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53636
+;; flags: qr rd ra; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512
+;; QUESTION SECTION:
+;medirozahospital.com.		IN	MX
+
+;; ANSWER SECTION:
+medirozahospital.com.	14400	IN	MX	5 mx1-hosting.jellyfish.systems.
+medirozahospital.com.	14400	IN	MX	20 mx3-hosting.jellyfish.systems.
+medirozahospital.com.	14400	IN	MX	10 mx2-hosting.jellyfish.systems.
+
+;; Query time: 108 msec
+;; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)
+;; WHEN: Fri Nov 27 17:48:35 WAT 2026
+;; MSG SIZE  rcvd: 150
+

@@ -1,0 +1,21 @@
+
+Target: medirozahospital.com
+Target IP: 199.188.201.16
+
+DNS:
+A record successfully resolved to 199.188.201.16.
+
+External HTTPS:
+example.com returned HTTP 200.
+
+Target TCP:
+Port 443 reported open.
+
+Target HTTPS:
+Homepage HEAD request timed out after approximately 10 seconds.
+
+Assessment:
+General internet HTTPS connectivity is working.
+Target-specific HTTPS connectivity is currently unreliable.
+The precise cause has not been established.
+

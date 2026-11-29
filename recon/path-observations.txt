@@ -1,0 +1,24 @@
+Path reconnaissance observations
+Date: 28 November 2026
+
+Target: https://medirozahospital.com
+
+/patient/
+HTTP status: 200
+Content-Type: text/html; charset=UTF-8
+Response size: 3419 bytes
+
+/staff/
+HTTP status: 200
+Content-Type: text/html; charset=UTF-8
+Response size: 1568 bytes
+
+/old/
+HTTP status: 200
+Content-Type: text/html; charset=UTF-8
+Response size: 1610 bytes
+
+Conclusion:
+All three paths returned successful HTML responses.
+Different response sizes suggest potentially different page content.
+No access-control vulnerability has been confirmed.
