@@ -1,0 +1,23 @@
+┌──(taiwo㉿tboy)-[~/Downloads]
+└─$ exiftool report_3.pdf
+ExifTool Version Number         : 13.55
+File Name                       : report_3.pdf
+Directory                       : .
+File Size                       : 2.9 kB
+File Modification Date/Time     : 2026:12:05 10:55:49+01:00
+File Access Date/Time           : 2026:12:05 10:56:09+01:00
+File Inode Change Date/Time     : 2026:12:05 10:55:49+01:00
+File Permissions                : -rw-rw-r--
+File Type                       : PDF
+File Type Extension             : pdf
+MIME Type                       : application/pdf
+PDF Version                     : 1.4
+Linearized                      : No
+Author                          : j.malik
+Comments                        : DB backup moved to /old before site migration, do not delete
+Creator                         : Mediroza CMS 1.4.2
+Keywords                        : pathology, patient report
+Producer                        : Mediroza Lab Reporting Module
+Subject                         : Full Blood Count
+Title                           : Pathology Report - E. Thompson
+Page Count                      : 1
